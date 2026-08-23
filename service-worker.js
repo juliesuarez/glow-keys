@@ -1,7 +1,7 @@
 /* Offline-first service worker for Glow Keys.
    Caches the whole app shell so it runs with no internet. */
 
-const CACHE = "glow-keys-v2";
+const CACHE = "glow-keys-v3";
 const ASSETS = [
   "./",
   "index.html",

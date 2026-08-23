@@ -90,8 +90,10 @@ if ("speechSynthesis" in window) {
 
 function say(text, rate = 0.9) {
   if (!soundOn || !("speechSynthesis" in window)) return;
+  if (!voice) pickVoice(); // iOS often never fires onvoiceschanged; pick lazily
   const u = new SpeechSynthesisUtterance(text);
   if (voice) u.voice = voice;
+  u.lang = (voice && voice.lang) || "en-US"; // helps iOS choose a voice
   u.rate = rate;
   u.pitch = 1.25; // a touch higher = friendlier for kids
   speechSynthesis.speak(u);
@@ -115,6 +117,26 @@ function pop() {
     o.start();
     o.stop(audioCtx.currentTime + 0.2);
   } catch (e) { /* ignore */ }
+}
+
+// iOS/Safari block sound until a real user gesture "unlocks" it. Run this once,
+// synchronously inside the first tap, to prime both WebAudio and speech.
+let audioUnlocked = false;
+function unlockAudio() {
+  audioUnlocked = true;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) { /* ignore */ }
+  if ("speechSynthesis" in window) {
+    try {
+      speechSynthesis.cancel();
+      const warm = new SpeechSynthesisUtterance(" ");
+      warm.volume = 0; // silent primer, just to unlock the engine
+      speechSynthesis.speak(warm);
+    } catch (e) { /* ignore */ }
+    pickVoice();
+  }
 }
 
 // ---------- Interaction ----------
@@ -165,7 +187,12 @@ function activate(letter) {
     setTimeout(() => keyEl.classList.remove("glow"), 380);
   }
 
-  // Sound: letter name, then the word
+  // Sound: letter name, then the word.
+  // iOS can leave speech in a stuck/paused state — clear it before each press.
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    speechSynthesis.resume();
+  }
   pop();
   say(letter, 0.85);
   say(data.word, 0.9);
@@ -217,8 +244,10 @@ keyboardEl.addEventListener("pointerdown", e => {
   const key = e.target.closest(".key");
   if (!key) return;
   e.preventDefault();
-  // Resume audio context on first gesture (browser autoplay policy)
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  // First real tap: unlock audio + speech (required on iOS). Then keep the
+  // audio context awake on later taps.
+  if (!audioUnlocked) unlockAudio();
+  else if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   activate(key.dataset.letter);
 });
 
@@ -268,6 +297,12 @@ window.addEventListener("appinstalled", () => installBtn.classList.add("hidden")
 // ---------- Init ----------
 renderKeyboard();
 refreshSoundBtn();
+
+// iOS safety net: unlock audio + speech on the very first touch anywhere,
+// in case the first tap lands outside a key.
+document.addEventListener("touchend", function primeOnce() {
+  if (!audioUnlocked) unlockAudio();
+}, { once: true, passive: true });
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
