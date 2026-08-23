@@ -6,34 +6,35 @@
 
 "use strict";
 
-// Letter -> { word, emoji }. Kid-friendly, one clear picture each.
+// Letter -> list of { word, emoji }. Tapping a letter cycles through its words.
+// The order here MUST match the generated audio clips audio/<letter><index>.wav.
 const LETTERS = {
-  A: { word: "Apple",     emoji: "🍎" },
-  B: { word: "Ball",      emoji: "⚽" },
-  C: { word: "Cat",       emoji: "🐱" },
-  D: { word: "Dog",       emoji: "🐶" },
-  E: { word: "Elephant",  emoji: "🐘" },
-  F: { word: "Fish",      emoji: "🐟" },
-  G: { word: "Grapes",    emoji: "🍇" },
-  H: { word: "Hat",       emoji: "🎩" },
-  I: { word: "Ice cream", emoji: "🍦" },
-  J: { word: "Juice",     emoji: "🧃" },
-  K: { word: "Kite",      emoji: "🪁" },
-  L: { word: "Lion",      emoji: "🦁" },
-  M: { word: "Monkey",    emoji: "🐵" },
-  N: { word: "Nest",      emoji: "🪺" },
-  O: { word: "Orange",    emoji: "🍊" },
-  P: { word: "Pig",       emoji: "🐷" },
-  Q: { word: "Queen",     emoji: "👑" },
-  R: { word: "Rabbit",    emoji: "🐰" },
-  S: { word: "Sun",       emoji: "☀️" },
-  T: { word: "Tiger",     emoji: "🐯" },
-  U: { word: "Umbrella",  emoji: "☂️" },
-  V: { word: "Van",       emoji: "🚐" },
-  W: { word: "Whale",     emoji: "🐳" },
-  X: { word: "Xylophone", emoji: "🎵" },
-  Y: { word: "Yam",       emoji: "🍠" },
-  Z: { word: "Zebra",     emoji: "🦓" },
+  A: [{ word: "Apple", emoji: "🍎" }, { word: "Ant", emoji: "🐜" }, { word: "Airplane", emoji: "✈️" }],
+  B: [{ word: "Ball", emoji: "⚽" }, { word: "Banana", emoji: "🍌" }, { word: "Bear", emoji: "🐻" }],
+  C: [{ word: "Cat", emoji: "🐱" }, { word: "Car", emoji: "🚗" }, { word: "Cake", emoji: "🍰" }],
+  D: [{ word: "Dog", emoji: "🐶" }, { word: "Duck", emoji: "🦆" }, { word: "Drum", emoji: "🥁" }],
+  E: [{ word: "Elephant", emoji: "🐘" }, { word: "Egg", emoji: "🥚" }, { word: "Eagle", emoji: "🦅" }],
+  F: [{ word: "Fish", emoji: "🐟" }, { word: "Frog", emoji: "🐸" }, { word: "Flower", emoji: "🌸" }],
+  G: [{ word: "Grapes", emoji: "🍇" }, { word: "Goat", emoji: "🐐" }, { word: "Gift", emoji: "🎁" }],
+  H: [{ word: "Hat", emoji: "🎩" }, { word: "Horse", emoji: "🐴" }, { word: "House", emoji: "🏠" }],
+  I: [{ word: "Ice cream", emoji: "🍦" }, { word: "Ice", emoji: "🧊" }, { word: "Island", emoji: "🏝️" }],
+  J: [{ word: "Juice", emoji: "🧃" }, { word: "Jellyfish", emoji: "🪼" }, { word: "Jacket", emoji: "🧥" }],
+  K: [{ word: "Kite", emoji: "🪁" }, { word: "Key", emoji: "🔑" }, { word: "Kangaroo", emoji: "🦘" }],
+  L: [{ word: "Lion", emoji: "🦁" }, { word: "Leaf", emoji: "🍃" }, { word: "Lemon", emoji: "🍋" }],
+  M: [{ word: "Monkey", emoji: "🐵" }, { word: "Moon", emoji: "🌙" }, { word: "Mouse", emoji: "🐭" }],
+  N: [{ word: "Nest", emoji: "🪺" }, { word: "Nose", emoji: "👃" }, { word: "Nut", emoji: "🥜" }],
+  O: [{ word: "Orange", emoji: "🍊" }, { word: "Owl", emoji: "🦉" }, { word: "Octopus", emoji: "🐙" }],
+  P: [{ word: "Pig", emoji: "🐷" }, { word: "Pizza", emoji: "🍕" }, { word: "Pencil", emoji: "✏️" }],
+  Q: [{ word: "Queen", emoji: "👑" }, { word: "Question", emoji: "❓" }, { word: "Quiet", emoji: "🤫" }],
+  R: [{ word: "Rabbit", emoji: "🐰" }, { word: "Rainbow", emoji: "🌈" }, { word: "Rocket", emoji: "🚀" }],
+  S: [{ word: "Sun", emoji: "☀️" }, { word: "Snake", emoji: "🐍" }, { word: "Star", emoji: "⭐" }],
+  T: [{ word: "Tiger", emoji: "🐯" }, { word: "Tree", emoji: "🌳" }, { word: "Train", emoji: "🚂" }],
+  U: [{ word: "Umbrella", emoji: "☂️" }, { word: "Unicorn", emoji: "🦄" }, { word: "Up", emoji: "⬆️" }],
+  V: [{ word: "Van", emoji: "🚐" }, { word: "Violin", emoji: "🎻" }, { word: "Volcano", emoji: "🌋" }],
+  W: [{ word: "Whale", emoji: "🐳" }, { word: "Watermelon", emoji: "🍉" }, { word: "Wolf", emoji: "🐺" }],
+  X: [{ word: "Xylophone", emoji: "🎵" }, { word: "X-ray", emoji: "🩻" }],
+  Y: [{ word: "Yam", emoji: "🍠" }, { word: "Yo-yo", emoji: "🪀" }, { word: "Yarn", emoji: "🧶" }],
+  Z: [{ word: "Zebra", emoji: "🦓" }, { word: "Zero", emoji: "0️⃣" }, { word: "Zip", emoji: "🤐" }],
 };
 
 const LAYOUTS = {
@@ -145,21 +146,22 @@ function unlockAudio() {
 // AND is not silenced by the iPhone ring/silent switch. Live text-to-speech is
 // only a fallback for the rare case a clip can't play.
 const clips = {};
-function getClip(letter) {
-  let a = clips[letter];
+function getClip(name) {
+  let a = clips[name];
   if (!a) {
-    a = new Audio("audio/" + letter.toLowerCase() + ".wav");
+    a = new Audio("audio/" + name + ".wav");
     a.preload = "auto";
-    clips[letter] = a;
+    clips[name] = a;
   }
   return a;
 }
 
-function playSound(letter, word) {
+// Play clip audio/<name>.wav; fall back to live speech of "letter, word".
+function playSound(name, letter, word) {
   if (!soundOn) return;
   let clipOk = false;
   try {
-    const a = getClip(letter);
+    const a = getClip(name);
     a.currentTime = 0;
     const p = a.play();
     clipOk = true;
@@ -188,15 +190,21 @@ function stopClips() {
 
 // ---------- Interaction ----------
 let lastPlay = 0;
+const wordIndex = {}; // which word each letter is currently showing
 
 function activate(letter) {
-  const data = LETTERS[letter];
-  if (!data) return;
+  const list = LETTERS[letter];
+  if (!list) return;
 
   const now = performance.now();
   const rapid = now - lastPlay < 120; // debounce doubled events (touch+click)
   lastPlay = now;
   if (rapid) return;
+
+  // Pick the current word for this letter, then advance for next tap.
+  const idx = wordIndex[letter] || 0;
+  const item = list[idx];
+  wordIndex[letter] = (idx + 1) % list.length;
 
   const color = letterColor(letter);
   appEl.classList.add("playing");
@@ -207,11 +215,11 @@ function activate(letter) {
   bigLower.textContent = letter.toLowerCase();
 
   // Emoji picture
-  emojiEl.textContent = data.emoji;
+  emojiEl.textContent = item.emoji;
 
   // Build the word, letter by letter
   wordEl.innerHTML = "";
-  [...data.word].forEach((ch, idx) => {
+  [...item.word].forEach((ch, idx) => {
     const s = document.createElement("span");
     s.className = "wl" + (idx === 0 ? " first" : "");
     // Use a non-breaking space so gaps between words don't collapse in flex.
@@ -234,9 +242,9 @@ function activate(letter) {
     setTimeout(() => keyEl.classList.remove("glow"), 380);
   }
 
-  // Sound: play the bundled "letter + word" clip (reliable in installed iOS
-  // apps); falls back to live speech only if the clip can't play.
-  playSound(letter, data.word);
+  // Sound: play the bundled "letter + word" clip for this word (reliable in
+  // installed iOS apps); falls back to live speech only if the clip can't play.
+  playSound(letter.toLowerCase() + idx, letter, item.word);
 }
 
 function sparkle() {
@@ -272,7 +280,7 @@ function renderKeyboard() {
       btn.textContent = letter;
       btn.dataset.letter = letter;
       btn.style.setProperty("--kc", letterColor(letter));
-      btn.setAttribute("aria-label", `${letter}, ${LETTERS[letter].word}`);
+      btn.setAttribute("aria-label", `${letter}, ${LETTERS[letter][0].word}`);
       row.appendChild(btn);
     });
     keyboardEl.appendChild(row);
