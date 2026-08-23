@@ -186,6 +186,70 @@ html, body {
 .ctrl.muted { opacity: .45; }
 .hidden { display: none !important; }
 
+/* ---------- iOS install instructions overlay ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 6, 24, .72);
+  backdrop-filter: blur(4px);
+}
+.sheet {
+  position: relative;
+  width: min(420px, 92vw);
+  background: linear-gradient(160deg, #3a2470, #241542);
+  border: 2px solid rgba(255,255,255,.14);
+  border-radius: 26px;
+  padding: 26px 22px 24px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  animation: sheet-in .28s ease;
+}
+@keyframes sheet-in {
+  from { transform: translateY(24px) scale(.96); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+.sheet-emoji { font-size: 52px; line-height: 1; }
+.sheet h2 {
+  margin: 8px 0 16px;
+  font-size: clamp(19px, 5vw, 24px);
+  font-weight: 800;
+}
+.sheet .steps {
+  margin: 0;
+  padding-left: 1.2em;
+  text-align: left;
+  font-size: clamp(15px, 4vw, 18px);
+  line-height: 1.7;
+}
+.sheet .steps li { margin-bottom: 6px; }
+.share-ico {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.22em;
+  fill: #7cc4ff;
+  margin: 0 2px;
+}
+.sheet-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: none;
+  background: rgba(255,255,255,.14);
+  color: var(--ink);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sheet-close:active { transform: scale(.92); }
+
 /* On short landscape screens (e.g. a phone held sideways) vertical space is
    scarce, so lay the stage trio out in a ROW — letter · picture · word — and
    trim the keys, keeping everything above the keyboard. */

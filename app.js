@@ -278,21 +278,45 @@ soundBtn.addEventListener("click", () => {
   refreshSoundBtn();
 });
 
-// ---------- Install prompt (PWA) ----------
+// ---------- Install (PWA) ----------
+// Android/desktop fire "beforeinstallprompt" and get a native install dialog.
+// iOS/iPadOS have NO such event — you install via Safari's Share > Add to Home
+// Screen — so there we show an instructions popup instead.
+const iosSheet = document.getElementById("ios-install");
+const iosClose = document.getElementById("ios-close");
+
+const isIOS =
+  /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPadOS
+const isStandalone =
+  window.matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone === true;
+
 let deferredPrompt = null;
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   deferredPrompt = e;
   installBtn.classList.remove("hidden");
 });
-installBtn.addEventListener("click", async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  installBtn.classList.add("hidden");
-});
 window.addEventListener("appinstalled", () => installBtn.classList.add("hidden"));
+
+// On iOS, show the Install button right away (unless already installed).
+if (isIOS && !isStandalone) installBtn.classList.remove("hidden");
+
+installBtn.addEventListener("click", async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.classList.add("hidden");
+  } else if (isIOS) {
+    iosSheet.classList.remove("hidden");
+  }
+});
+
+function closeIosSheet() { iosSheet.classList.add("hidden"); }
+iosClose.addEventListener("click", closeIosSheet);
+iosSheet.addEventListener("click", e => { if (e.target === iosSheet) closeIosSheet(); });
 
 // ---------- Init ----------
 renderKeyboard();
