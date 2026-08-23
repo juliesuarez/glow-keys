@@ -1,4 +1,4 @@
-# Glow Keys 🌟
+# Glow Keys
 
 A playful **first-keyboard** app for young children (ages 2–5) and first-time
 computer users. Tap or press a letter — it **glows**, a friendly voice **says
@@ -10,13 +10,13 @@ on a phone, a tablet, **and** a laptop.
 
 ## Features
 
-- 🔤 Big, colorful A–Z keys, one cheerful color each
-- ✨ Press a key → it glows, speaks the letter, shows a picture + word
-- ⌨️ **Laptop mode:** pressing a real physical key lights up the matching on-screen key
-- 🔀 ABC (default) and QWERTY layouts
-- 🔊 Voice via the device's built-in speech (works offline)
-- 📴 Fully offline after first load (service worker)
-- 📲 Installable to the home screen (Add to Home Screen / Install app)
+- Big, colorful A–Z keys, one cheerful color each
+- Press a key → it glows, speaks the letter, shows a picture + word
+- **Laptop mode:** pressing a real physical key lights up the matching on-screen key
+- ABC (default) and QWERTY layouts
+- Voice via the device's built-in speech (works offline)
+- Fully offline after first load (service worker)
+- Installable to the home screen (Add to Home Screen / Install app)
 
 ## Run it locally
 
