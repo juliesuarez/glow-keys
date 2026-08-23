@@ -1,0 +1,10 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+.vscode/
+.idea/
+
+# Local packaging output (kept outside the repo, but ignore if it lands here)
+glow-keys.zip

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Glow Keys — Copyright (c) 2026 Julie Nakawesi. Licensed under the MIT License. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="author" content="Julie Nakawesi" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a1030" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Glow Keys</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top stage: shows the pressed letter, picture, and word -->
+    <section id="stage" aria-live="polite">
+      <div id="stage-inner">
+        <div id="letter-pair"><span id="big-upper">A</span><span id="big-lower">a</span></div>
+        <div id="emoji">🍎</div>
+        <div id="word"></div>
+      </div>
+      <div id="stage-hint">Tap a letter or press a key to play!</div>
+    </section>
+
+    <!-- Bottom: the keyboard -->
+    <section id="keyboard-wrap">
+      <div id="keyboard"></div>
+    </section>
+
+    <!-- Controls -->
+    <div id="controls">
+      <button id="layout-btn" class="ctrl" type="button" aria-label="Switch keyboard layout">ABC</button>
+      <button id="sound-btn" class="ctrl" type="button" aria-label="Toggle sound">🔊</button>
+      <button id="install-btn" class="ctrl hidden" type="button" aria-label="Install app">Install</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

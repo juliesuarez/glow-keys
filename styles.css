@@ -1,0 +1,205 @@
+:root {
+  --bg-1: #1a1030;
+  --bg-2: #2b1b52;
+  --ink: #fff8ff;
+  --glow: #ffe45e;
+  --key-radius: 18px;
+  --gap: clamp(4px, 1.2vw, 12px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "Baloo 2", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(120% 120% at 50% 0%, var(--bg-2), var(--bg-1));
+}
+
+#app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ---------- STAGE ---------- */
+#stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 0;
+  overflow: hidden; /* never let stage content spill onto the keyboard */
+  padding: clamp(8px, 2vh, 24px);
+}
+
+#stage-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2px, 1vh, 12px);
+  transition: transform .12s ease;
+}
+
+/* Sizes use min(vh, vw) so content always fits whatever space the stage
+   has, in both portrait and landscape, without overflowing the keyboard. */
+#letter-pair {
+  font-weight: 800;
+  line-height: 1;
+  font-size: min(13vh, 22vw);
+  display: flex;
+  gap: .12em;
+  filter: drop-shadow(0 0 24px var(--letter-color, var(--glow)));
+  color: var(--letter-color, var(--glow));
+}
+#big-lower { opacity: .85; }
+
+#emoji {
+  font-size: min(13vh, 24vw);
+  line-height: 1;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,.45));
+}
+
+#word {
+  font-size: min(6vh, 8vw);
+  font-weight: 800;
+  letter-spacing: .04em;
+  min-height: 1.1em;
+  max-width: 96vw;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: .04em;
+  overflow: hidden;
+}
+#word .wl { animation: pop .28s ease backwards; }
+#word .first { color: var(--letter-color, var(--glow)); }
+
+#stage-hint {
+  position: absolute;
+  bottom: clamp(4px, 1.5vh, 16px);
+  font-size: clamp(13px, 2.4vh, 20px);
+  opacity: .55;
+  font-weight: 600;
+}
+.playing #stage-hint { opacity: 0; }
+
+@keyframes pop {
+  0% { transform: translateY(14px) scale(.5); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* Burst of sparkles on the stage */
+.spark {
+  position: absolute;
+  font-size: clamp(18px, 4vh, 34px);
+  pointer-events: none;
+  animation: fly .7s ease-out forwards;
+}
+@keyframes fly {
+  0% { transform: translate(0,0) scale(.4); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.2); opacity: 0; }
+}
+
+/* ---------- KEYBOARD ---------- */
+#keyboard-wrap {
+  flex: 0 0 auto;
+  padding: var(--gap) clamp(6px, 2vw, 22px) calc(var(--gap) + 4px);
+}
+
+#keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.krow {
+  display: flex;
+  gap: var(--gap);
+  justify-content: center;
+}
+
+.key {
+  flex: 1 1 0;
+  aspect-ratio: 1 / 1;
+  /* cap by height too so 4 rows never crowd out the stage on short screens */
+  max-width: min(clamp(44px, 11vw, 88px), 14vh);
+  min-width: 0;
+  border: none;
+  border-radius: var(--key-radius);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: clamp(20px, 4.4vw, 40px);
+  color: #241534;
+  background: var(--kc, #ffd166);
+  box-shadow: 0 5px 0 rgba(0,0,0,.28), inset 0 2px 3px rgba(255,255,255,.55);
+  cursor: pointer;
+  transition: transform .06s ease, box-shadow .06s ease, filter .18s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.key:active,
+.key.glow {
+  transform: translateY(4px) scale(1.04);
+  box-shadow: 0 1px 0 rgba(0,0,0,.28),
+              0 0 0 4px rgba(255,255,255,.35),
+              0 0 34px 8px var(--kc, #ffd166);
+  filter: brightness(1.15) saturate(1.2);
+}
+
+/* ---------- CONTROLS ---------- */
+#controls {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+.ctrl {
+  border: none;
+  border-radius: 999px;
+  background: rgba(255,255,255,.14);
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  padding: 8px 14px;
+  min-height: 40px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.ctrl:active { transform: scale(.94); }
+.ctrl.muted { opacity: .45; }
+.hidden { display: none !important; }
+
+/* On short landscape screens (e.g. a phone held sideways) vertical space is
+   scarce, so lay the stage trio out in a ROW — letter · picture · word — and
+   trim the keys, keeping everything above the keyboard. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #stage { padding: 4px 10px; }
+  #stage-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: min(4vw, 3vh);
+    width: 100%;
+  }
+  #letter-pair { font-size: min(26vh, 12vw); }
+  #emoji { font-size: min(26vh, 12vw); }
+  #word { font-size: min(12vh, 12vw); }
+  .key { max-width: min(clamp(40px, 10vw, 80px), 12vh); }
+}

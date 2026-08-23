@@ -1,0 +1,276 @@
+/* Glow Keys — a first-keyboard learning app for young children.
+   Tap or press a letter: it glows, a voice says the letter, then the word,
+   and the stage shows a picture + builds the word. Works fully offline.
+
+   Copyright (c) 2026 Julie Nakawesi. Licensed under the MIT License. */
+
+"use strict";
+
+// Letter -> { word, emoji }. Kid-friendly, one clear picture each.
+const LETTERS = {
+  A: { word: "Apple",     emoji: "🍎" },
+  B: { word: "Ball",      emoji: "⚽" },
+  C: { word: "Cat",       emoji: "🐱" },
+  D: { word: "Dog",       emoji: "🐶" },
+  E: { word: "Elephant",  emoji: "🐘" },
+  F: { word: "Fish",      emoji: "🐟" },
+  G: { word: "Grapes",    emoji: "🍇" },
+  H: { word: "Hat",       emoji: "🎩" },
+  I: { word: "Ice cream", emoji: "🍦" },
+  J: { word: "Juice",     emoji: "🧃" },
+  K: { word: "Kite",      emoji: "🪁" },
+  L: { word: "Lion",      emoji: "🦁" },
+  M: { word: "Monkey",    emoji: "🐵" },
+  N: { word: "Nest",      emoji: "🪺" },
+  O: { word: "Orange",    emoji: "🍊" },
+  P: { word: "Pig",       emoji: "🐷" },
+  Q: { word: "Queen",     emoji: "👑" },
+  R: { word: "Rabbit",    emoji: "🐰" },
+  S: { word: "Sun",       emoji: "☀️" },
+  T: { word: "Tiger",     emoji: "🐯" },
+  U: { word: "Umbrella",  emoji: "☂️" },
+  V: { word: "Van",       emoji: "🚐" },
+  W: { word: "Whale",     emoji: "🐳" },
+  X: { word: "Xylophone", emoji: "🎵" },
+  Y: { word: "Yam",       emoji: "🍠" },
+  Z: { word: "Zebra",     emoji: "🦓" },
+};
+
+const LAYOUTS = {
+  ABC: [
+    "ABCDEFG",
+    "HIJKLMN",
+    "OPQRSTU",
+    "VWXYZ",
+  ],
+  QWERTY: [
+    "QWERTYUIOP",
+    "ASDFGHJKL",
+    "ZXCVBNM",
+  ],
+};
+
+// A cheerful color per letter, stable across layouts.
+function letterColor(letter) {
+  const i = letter.charCodeAt(0) - 65; // A=0
+  return `hsl(${Math.round((i / 26) * 360)}, 85%, 62%)`;
+}
+
+// ---------- DOM ----------
+const keyboardEl = document.getElementById("keyboard");
+const stageEl = document.getElementById("stage");
+const stageInner = document.getElementById("stage-inner");
+const bigUpper = document.getElementById("big-upper");
+const bigLower = document.getElementById("big-lower");
+const emojiEl = document.getElementById("emoji");
+const wordEl = document.getElementById("word");
+const appEl = document.getElementById("app");
+const layoutBtn = document.getElementById("layout-btn");
+const soundBtn = document.getElementById("sound-btn");
+const installBtn = document.getElementById("install-btn");
+
+let currentLayout = localStorage.getItem("gk-layout") || "ABC";
+let soundOn = localStorage.getItem("gk-sound") !== "off";
+
+// ---------- Speech ----------
+let voice = null;
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = speechSynthesis.getVoices();
+  // Prefer a clear English voice; fall back to the first available.
+  voice =
+    voices.find(v => /en[-_]?(US|GB)/i.test(v.lang) && /female|zira|samantha|google/i.test(v.name)) ||
+    voices.find(v => /^en/i.test(v.lang)) ||
+    voices[0] || null;
+}
+if ("speechSynthesis" in window) {
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+
+function say(text, rate = 0.9) {
+  if (!soundOn || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) u.voice = voice;
+  u.rate = rate;
+  u.pitch = 1.25; // a touch higher = friendlier for kids
+  speechSynthesis.speak(u);
+}
+
+// A short glassy "pop" via WebAudio, in case speech is unavailable/muted-late.
+let audioCtx = null;
+function pop() {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(660, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(990, audioCtx.currentTime + 0.08);
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.18);
+    o.connect(g).connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + 0.2);
+  } catch (e) { /* ignore */ }
+}
+
+// ---------- Interaction ----------
+let lastPlay = 0;
+
+function activate(letter) {
+  const data = LETTERS[letter];
+  if (!data) return;
+
+  const now = performance.now();
+  const rapid = now - lastPlay < 120; // debounce doubled events (touch+click)
+  lastPlay = now;
+  if (rapid) return;
+
+  const color = letterColor(letter);
+  appEl.classList.add("playing");
+
+  // Stage: big letters + color
+  document.documentElement.style.setProperty("--letter-color", color);
+  bigUpper.textContent = letter;
+  bigLower.textContent = letter.toLowerCase();
+
+  // Emoji picture
+  emojiEl.textContent = data.emoji;
+
+  // Build the word, letter by letter
+  wordEl.innerHTML = "";
+  [...data.word].forEach((ch, idx) => {
+    const s = document.createElement("span");
+    s.className = "wl" + (idx === 0 ? " first" : "");
+    // Use a non-breaking space so gaps between words don't collapse in flex.
+    s.textContent = ch === " " ? " " : ch;
+    s.style.animationDelay = (idx * 0.05) + "s";
+    wordEl.appendChild(s);
+  });
+
+  // A little bounce + sparkles
+  stageInner.animate(
+    [{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }],
+    { duration: 260, easing: "ease-out" }
+  );
+  sparkle();
+
+  // Glow the matching key
+  const keyEl = keyboardEl.querySelector(`[data-letter="${letter}"]`);
+  if (keyEl) {
+    keyEl.classList.add("glow");
+    setTimeout(() => keyEl.classList.remove("glow"), 380);
+  }
+
+  // Sound: letter name, then the word
+  pop();
+  say(letter, 0.85);
+  say(data.word, 0.9);
+}
+
+function sparkle() {
+  const marks = ["✨", "⭐", "🌟", "💫"];
+  const rect = stageEl.getBoundingClientRect();
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+  for (let i = 0; i < 7; i++) {
+    const s = document.createElement("span");
+    s.className = "spark";
+    s.textContent = marks[i % marks.length];
+    const ang = (Math.PI * 2 * i) / 7 + Math.random();
+    const dist = 90 + Math.random() * 70;
+    s.style.left = cx + "px";
+    s.style.top = cy + "px";
+    s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+    s.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+    stageEl.appendChild(s);
+    setTimeout(() => s.remove(), 750);
+  }
+}
+
+// ---------- Build keyboard ----------
+function renderKeyboard() {
+  keyboardEl.innerHTML = "";
+  LAYOUTS[currentLayout].forEach(rowStr => {
+    const row = document.createElement("div");
+    row.className = "krow";
+    [...rowStr].forEach(letter => {
+      const btn = document.createElement("button");
+      btn.className = "key";
+      btn.type = "button";
+      btn.textContent = letter;
+      btn.dataset.letter = letter;
+      btn.style.setProperty("--kc", letterColor(letter));
+      btn.setAttribute("aria-label", `${letter}, ${LETTERS[letter].word}`);
+      row.appendChild(btn);
+    });
+    keyboardEl.appendChild(row);
+  });
+  layoutBtn.textContent = currentLayout;
+}
+
+// Use pointerdown for instant, unified touch/mouse response.
+keyboardEl.addEventListener("pointerdown", e => {
+  const key = e.target.closest(".key");
+  if (!key) return;
+  e.preventDefault();
+  // Resume audio context on first gesture (browser autoplay policy)
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  activate(key.dataset.letter);
+});
+
+// Physical keyboard (laptop mode): light up the matching on-screen key.
+window.addEventListener("keydown", e => {
+  if (e.repeat) return;
+  const k = e.key.toUpperCase();
+  if (k.length === 1 && k >= "A" && k <= "Z") {
+    activate(k);
+  }
+});
+
+// ---------- Controls ----------
+layoutBtn.addEventListener("click", () => {
+  currentLayout = currentLayout === "ABC" ? "QWERTY" : "ABC";
+  localStorage.setItem("gk-layout", currentLayout);
+  renderKeyboard();
+});
+
+function refreshSoundBtn() {
+  soundBtn.textContent = soundOn ? "🔊" : "🔇";
+  soundBtn.classList.toggle("muted", !soundOn);
+}
+soundBtn.addEventListener("click", () => {
+  soundOn = !soundOn;
+  localStorage.setItem("gk-sound", soundOn ? "on" : "off");
+  if (!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  refreshSoundBtn();
+});
+
+// ---------- Install prompt (PWA) ----------
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.classList.remove("hidden");
+});
+installBtn.addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.classList.add("hidden");
+});
+window.addEventListener("appinstalled", () => installBtn.classList.add("hidden"));
+
+// ---------- Init ----------
+renderKeyboard();
+refreshSoundBtn();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js").catch(() => {});
+  });
+}
