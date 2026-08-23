@@ -69,6 +69,13 @@ const appEl = document.getElementById("app");
 const layoutBtn = document.getElementById("layout-btn");
 const soundBtn = document.getElementById("sound-btn");
 const installBtn = document.getElementById("install-btn");
+const modeBtn = document.getElementById("mode-btn");
+const builderEl = document.getElementById("builder");
+const trayEl = document.getElementById("tray");
+const trayEmojiEl = document.getElementById("tray-emoji");
+const sayBtn = document.getElementById("say-btn");
+const backBtn = document.getElementById("back-btn");
+const clearBtn = document.getElementById("clear-btn");
 
 let currentLayout = localStorage.getItem("gk-layout") || "ABC";
 let soundOn = localStorage.getItem("gk-sound") !== "off";
@@ -247,9 +254,9 @@ function activate(letter) {
   playSound(letter.toLowerCase() + idx, letter, item.word);
 }
 
-function sparkle() {
+function sparkle(host = stageEl) {
   const marks = ["✨", "⭐", "🌟", "💫"];
-  const rect = stageEl.getBoundingClientRect();
+  const rect = host.getBoundingClientRect();
   const cx = rect.width / 2;
   const cy = rect.height / 2;
   for (let i = 0; i < 7; i++) {
@@ -262,9 +269,111 @@ function sparkle() {
     s.style.top = cy + "px";
     s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
     s.style.setProperty("--dy", Math.sin(ang) * dist + "px");
-    stageEl.appendChild(s);
+    host.appendChild(s);
     setTimeout(() => s.remove(), 750);
   }
+}
+
+// Play a list of clips one after another (e.g. sound out C, A, T), then onDone.
+function playSequence(names, onDone) {
+  if (!soundOn) { if (onDone) onDone(); return; }
+  let i = 0;
+  const next = () => {
+    if (i >= names.length) { if (onDone) onDone(); return; }
+    const a = getClip(names[i++]);
+    a.currentTime = 0;
+    a.onended = () => { a.onended = null; next(); };
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { a.onended = null; next(); });
+  };
+  next();
+}
+
+// ---------- Word builder ----------
+// Simple, spellable words the builder celebrates (must have matching
+// audio/word-<word>.wav clips).
+const DICT = {
+  cat: "🐱", dog: "🐶", sun: "☀️", hat: "🎩", pig: "🐷", cow: "🐄", bee: "🐝",
+  bus: "🚌", car: "🚗", cup: "☕", bed: "🛏️", box: "📦", egg: "🥚", ant: "🐜",
+  bat: "🦇", fox: "🦊", owl: "🦉", fish: "🐟", frog: "🐸", star: "⭐",
+  tree: "🌳", moon: "🌙", ball: "⚽", duck: "🦆",
+};
+
+let buildMode = false;
+let trayLetters = [];
+
+function setMode(build) {
+  buildMode = build;
+  document.body.classList.toggle("mode-build", build);
+  modeBtn.textContent = build ? "🎈 Play" : "🔤 Build";
+  if (build) { trayLetters = []; renderTray(); }
+}
+
+function renderTray() {
+  trayEl.innerHTML = "";
+  trayLetters.forEach((L, idx) => {
+    const s = document.createElement("span");
+    s.className = "tl";
+    s.textContent = L;
+    s.style.setProperty("--tc", letterColor(L));
+    s.style.animationDelay = (idx * 0.02) + "s";
+    trayEl.appendChild(s);
+  });
+}
+
+function currentWord() {
+  return trayLetters.join("").toLowerCase();
+}
+
+function checkMatch(loud) {
+  const w = currentWord();
+  if (DICT[w]) {
+    trayEmojiEl.textContent = DICT[w];
+    sparkle(builderEl);
+    if (loud) playSequence(["word-" + w, "ui-yay"]);
+    else playSound("ui-yay", w, w); // quick cheer while typing
+    return true;
+  }
+  trayEmojiEl.textContent = "";
+  return false;
+}
+
+function addLetter(letter) {
+  const now = performance.now();
+  if (now - lastPlay < 120) return; // debounce doubled events
+  lastPlay = now;
+  if (trayLetters.length >= 12) return;
+
+  trayLetters.push(letter);
+  renderTray();
+
+  // Glow the key and say the letter name.
+  const keyEl = keyboardEl.querySelector(`[data-letter="${letter}"]`);
+  if (keyEl) {
+    keyEl.classList.add("glow");
+    setTimeout(() => keyEl.classList.remove("glow"), 380);
+  }
+  playSound("ltr-" + letter.toLowerCase(), letter, letter);
+
+  checkMatch(false);
+}
+
+function backspaceLetter() {
+  trayLetters.pop();
+  renderTray();
+  checkMatch(false);
+}
+
+function clearTray() {
+  trayLetters = [];
+  renderTray();
+  trayEmojiEl.textContent = "";
+}
+
+function sayWord() {
+  if (!trayLetters.length) return;
+  const names = trayLetters.map(L => "ltr-" + L.toLowerCase());
+  playSequence(names, () => checkMatch(true));
 }
 
 // ---------- Build keyboard ----------
@@ -288,6 +397,13 @@ function renderKeyboard() {
   layoutBtn.textContent = currentLayout;
 }
 
+// A key was pressed: in Play mode learn the letter; in Build mode add it to
+// the word being spelled.
+function onKey(letter) {
+  if (buildMode) addLetter(letter);
+  else activate(letter);
+}
+
 // Use pointerdown for instant, unified touch/mouse response.
 keyboardEl.addEventListener("pointerdown", e => {
   const key = e.target.closest(".key");
@@ -297,7 +413,7 @@ keyboardEl.addEventListener("pointerdown", e => {
   // audio context awake on later taps.
   if (!audioUnlocked) unlockAudio();
   else if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  activate(key.dataset.letter);
+  onKey(key.dataset.letter);
 });
 
 // Physical keyboard (laptop mode): light up the matching on-screen key.
@@ -305,7 +421,10 @@ window.addEventListener("keydown", e => {
   if (e.repeat) return;
   const k = e.key.toUpperCase();
   if (k.length === 1 && k >= "A" && k <= "Z") {
-    activate(k);
+    onKey(k);
+  } else if (buildMode && e.key === "Backspace") {
+    e.preventDefault();
+    backspaceLetter();
   }
 });
 
@@ -315,6 +434,14 @@ layoutBtn.addEventListener("click", () => {
   localStorage.setItem("gk-layout", currentLayout);
   renderKeyboard();
 });
+
+modeBtn.addEventListener("click", () => setMode(!buildMode));
+sayBtn.addEventListener("click", () => {
+  if (!audioUnlocked) unlockAudio();
+  sayWord();
+});
+backBtn.addEventListener("click", backspaceLetter);
+clearBtn.addEventListener("click", clearTray);
 
 function refreshSoundBtn() {
   soundBtn.textContent = soundOn ? "🔊" : "🔇";
