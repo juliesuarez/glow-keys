@@ -139,6 +139,53 @@ function unlockAudio() {
   }
 }
 
+// ---------- Bundled voice clips ----------
+// Pre-recorded "Letter... Word" audio (e.g. "A. Apple."). These play as MEDIA,
+// which — unlike speechSynthesis — works in an installed iOS home-screen app
+// AND is not silenced by the iPhone ring/silent switch. Live text-to-speech is
+// only a fallback for the rare case a clip can't play.
+const clips = {};
+function getClip(letter) {
+  let a = clips[letter];
+  if (!a) {
+    a = new Audio("audio/" + letter.toLowerCase() + ".wav");
+    a.preload = "auto";
+    clips[letter] = a;
+  }
+  return a;
+}
+
+function playSound(letter, word) {
+  if (!soundOn) return;
+  let clipOk = false;
+  try {
+    const a = getClip(letter);
+    a.currentTime = 0;
+    const p = a.play();
+    clipOk = true;
+    if (p && p.catch) p.catch(() => speakFallback(letter, word)); // async failure
+  } catch (e) {
+    clipOk = false;
+  }
+  if (!clipOk) speakFallback(letter, word);
+}
+
+function speakFallback(letter, word) {
+  if (!soundOn) return;
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    speechSynthesis.resume();
+    say(letter, 0.85);
+    say(word, 0.9);
+  } else {
+    pop();
+  }
+}
+
+function stopClips() {
+  Object.values(clips).forEach(a => { try { a.pause(); } catch (e) {} });
+}
+
 // ---------- Interaction ----------
 let lastPlay = 0;
 
@@ -187,15 +234,9 @@ function activate(letter) {
     setTimeout(() => keyEl.classList.remove("glow"), 380);
   }
 
-  // Sound: letter name, then the word.
-  // iOS can leave speech in a stuck/paused state — clear it before each press.
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-    speechSynthesis.resume();
-  }
-  pop();
-  say(letter, 0.85);
-  say(data.word, 0.9);
+  // Sound: play the bundled "letter + word" clip (reliable in installed iOS
+  // apps); falls back to live speech only if the clip can't play.
+  playSound(letter, data.word);
 }
 
 function sparkle() {
@@ -274,7 +315,10 @@ function refreshSoundBtn() {
 soundBtn.addEventListener("click", () => {
   soundOn = !soundOn;
   localStorage.setItem("gk-sound", soundOn ? "on" : "off");
-  if (!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  if (!soundOn) {
+    stopClips();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+  }
   refreshSoundBtn();
 });
 

@@ -1,7 +1,8 @@
 /* Offline-first service worker for Glow Keys.
    Caches the whole app shell so it runs with no internet. */
 
-const CACHE = "glow-keys-v3";
+const CACHE = "glow-keys-v4";
+const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 const ASSETS = [
   "./",
   "index.html",
@@ -11,6 +12,8 @@ const ASSETS = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
+  // Pre-recorded voice clips, so every letter has sound offline.
+  ...LETTERS.map(l => "audio/" + l + ".wav"),
 ];
 
 self.addEventListener("install", event => {
