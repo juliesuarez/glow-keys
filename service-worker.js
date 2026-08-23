@@ -1,7 +1,7 @@
 /* Offline-first service worker for Glow Keys.
    Caches the whole app shell so it runs with no internet. */
 
-const CACHE = "glow-keys-v7";
+const CACHE = "glow-keys-v8";
 // Words per letter (matches app.js LETTERS + the generated audio clips).
 const WORD_COUNT = {
   a:3,b:3,c:3,d:3,e:3,f:3,g:3,h:3,i:3,j:3,k:3,l:3,m:3,
