@@ -1,0 +1,10 @@
+# Show a "Sponsor" button on the repository.
+# Uncomment and fill in ONE or more of the lines below, then commit.
+# Docs: https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
+
+# github: [juliesuarez]          # requires GitHub Sponsors to be enabled first
+# ko_fi: your-handle
+# buy_me_a_coffee: your-handle
+# patreon: your-handle
+# open_collective: your-collective
+# custom: ["https://your-donation-link"]   # e.g. PayPal, or a Mobile Money info page

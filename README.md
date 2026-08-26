@@ -70,6 +70,19 @@ voices, translations (help us add local languages!), testing, or ideas. See
 **[CONTRIBUTING.md](CONTRIBUTING.md)** to get started, and please follow our
 **[Code of Conduct](CODE_OF_CONDUCT.md)**.
 
+## Support
+
+Glow Keys is free, and always will be. If you'd like to help keep it running and
+growing — hosting, new voices, more local languages — you can:
+
+- ⭐ **Star** and **share** the project so more families find it
+- 🛠️ **[Contribute](CONTRIBUTING.md)** your skills
+- 💛 **Support it financially** — reach out to the maintainer at
+  <juliet.nakawesi@redsalt.org>. (A one-tap donation button is coming soon — see
+  [`.github/FUNDING.yml`](.github/FUNDING.yml).)
+
+Every bit helps put free, offline learning in more children's hands.
+
 ## License
 
 [MIT](LICENSE) © 2026 Julie Nakawesi
