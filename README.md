@@ -1,5 +1,8 @@
 # Glow Keys
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 A playful first-learning app for young children (ages 2–5) and first-time
 computer users. Tap or press a key and it **glows**, a friendly voice **says
 it**, and a big picture appears. Switch between **letters** and **numbers**
@@ -59,6 +62,13 @@ Then open <http://localhost:5173>. (A service worker needs `localhost` or HTTPS.
 
 This repo auto-deploys to **GitHub Pages** on every push to `main` via GitHub
 Actions (see [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)).
+
+## Contributing
+
+Glow Keys is open-source and contributions are very welcome — code, words,
+voices, translations (help us add local languages!), testing, or ideas. See
+**[CONTRIBUTING.md](CONTRIBUTING.md)** to get started, and please follow our
+**[Code of Conduct](CODE_OF_CONDUCT.md)**.
 
 ## License
 
