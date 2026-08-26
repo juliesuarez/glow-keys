@@ -2,6 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00.svg)](https://buymeacoffee.com/juliesuarez)
 
 A playful first-learning app for young children (ages 2–5) and first-time
 computer users. Tap or press a key and it **glows**, a friendly voice **says
@@ -77,9 +78,9 @@ growing — hosting, new voices, more local languages — you can:
 
 - ⭐ **Star** and **share** the project so more families find it
 - 🛠️ **[Contribute](CONTRIBUTING.md)** your skills
-- 💛 **Support it financially** — reach out to the maintainer at
-  <juliet.nakawesi@redsalt.org>. (A one-tap donation button is coming soon — see
-  [`.github/FUNDING.yml`](.github/FUNDING.yml).)
+- ☕ **[Buy me a coffee](https://buymeacoffee.com/juliesuarez)** to help keep it
+  free and add local languages
+- 💛 Or reach out to the maintainer at <juliet.nakawesi@redsalt.org>
 
 Every bit helps put free, offline learning in more children's hands.
 
