@@ -34,7 +34,7 @@ const LETTERS = {
   W: [{ word: "Whale", emoji: "🐳" }, { word: "Watermelon", emoji: "🍉" }, { word: "Wolf", emoji: "🐺" }],
   X: [{ word: "Xylophone", emoji: "🎵" }, { word: "X-ray", emoji: "🩻" }],
   Y: [{ word: "Yam", emoji: "🍠" }, { word: "Yo-yo", emoji: "🪀" }, { word: "Yarn", emoji: "🧶" }],
-  Z: [{ word: "Zebra", emoji: "🦓" }, { word: "Zero", emoji: "0️⃣" }, { word: "Zip", emoji: "🤐" }],
+  Z: [{ word: "Zebra", emoji: "🦓" }, { word: "Zero", emoji: "0️⃣" }, { word: "Zip", emoji: "🤐" }, { word: "Zoo", emoji: "🦒" }],
 };
 
 const ABC_LAYOUT = [
