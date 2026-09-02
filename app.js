@@ -12,7 +12,7 @@ const LETTERS = {
   A: [{ word: "Apple", emoji: "🍎" }, { word: "Ant", emoji: "🐜" }, { word: "Airplane", emoji: "✈️" }],
   B: [{ word: "Ball", emoji: "⚽" }, { word: "Banana", emoji: "🍌" }, { word: "Bear", emoji: "🐻" }],
   C: [{ word: "Cat", emoji: "🐱" }, { word: "Car", emoji: "🚗" }, { word: "Cake", emoji: "🍰" }],
-  D: [{ word: "Dog", emoji: "🐶" }, { word: "Duck", emoji: "🦆" }, { word: "Drum", emoji: "🥁" }],
+  D: [{ word: "Dog", emoji: "🐶" }, { word: "Duck", emoji: "🦆" }, { word: "Drum", emoji: "🥁" }, {word: "Dinosaur", emoji: "🦖" }],
   E: [{ word: "Elephant", emoji: "🐘" }, { word: "Egg", emoji: "🥚" }, { word: "Eagle", emoji: "🦅" }],
   F: [{ word: "Fish", emoji: "🐟" }, { word: "Frog", emoji: "🐸" }, { word: "Flower", emoji: "🌸" }],
   G: [{ word: "Grapes", emoji: "🍇" }, { word: "Goat", emoji: "🐐" }, { word: "Gift", emoji: "🎁" }],
@@ -34,7 +34,7 @@ const LETTERS = {
   W: [{ word: "Whale", emoji: "🐳" }, { word: "Watermelon", emoji: "🍉" }, { word: "Wolf", emoji: "🐺" }],
   X: [{ word: "Xylophone", emoji: "🎵" }, { word: "X-ray", emoji: "🩻" }],
   Y: [{ word: "Yam", emoji: "🍠" }, { word: "Yo-yo", emoji: "🪀" }, { word: "Yarn", emoji: "🧶" }],
-  Z: [{ word: "Zebra", emoji: "🦓" }, { word: "Zero", emoji: "0️⃣" }, { word: "Zip", emoji: "🤐" }, { word: "Zoo", emoji: "🦒" }],
+  Z: [{ word: "Zebra", emoji: "🦓" }, { word: "Zero", emoji: "0️⃣" }, { word: "Zip", emoji: "🤐" }],
 };
 
 const ABC_LAYOUT = [
